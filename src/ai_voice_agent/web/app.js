@@ -1,6 +1,25 @@
 let websocket = null;
 let microphoneStream = null;
 let mediaRecorder = null;
+let currentAudio = null;
+let currentAudioUrl = null;
+
+function stopCurrentAudio() {
+    if (currentAudio) {
+        currentAudio.pause();
+        currentAudio.currentTime = 0;
+        currentAudio = null;
+    }
+
+    if (currentAudioUrl) {
+        URL.revokeObjectURL(currentAudioUrl);
+        currentAudioUrl = null;
+    }
+
+    console.log("🛑 Audio stopped");
+}
+
+
 
 const startButton = document.getElementById("start-mic");
 const stopButton = document.getElementById("stop-mic");
@@ -107,31 +126,29 @@ startButton.addEventListener("click", async () => {
             stopButton.disabled = false;
         };
 
+
         websocket.onmessage = async (event) => {
 
-            // Binary message = audio from Sarvam
             if (event.data instanceof Blob) {
+                console.log("Audio received:", event.data.size, "bytes");
 
-                console.log("🔊 Audio received:", event.data.size, "bytes");
+                // Stop previous playback before starting new audio
+                stopCurrentAudio();
 
-                // Pause microphone recording while the agent speaks
-                if (mediaRecorder?.state === "recording") {
-                    mediaRecorder.pause();
-                }
-
-                const audioBlob = new Blob(
-                    [event.data],
-                    { type: "audio/wav" }
-                );
-
-                const audioUrl = URL.createObjectURL(audioBlob);
+                const audioUrl = URL.createObjectURL(event.data);
                 const audio = new Audio(audioUrl);
 
-                const finishPlayback = () => {
-                    URL.revokeObjectURL(audioUrl);
+                currentAudio = audio;
+                currentAudioUrl = audioUrl;
 
-                    if (mediaRecorder?.state === "paused") {
-                        mediaRecorder.resume();
+                const finishPlayback = () => {
+                    if (currentAudio === audio) {
+                        currentAudio = null;
+                    }
+
+                    if (currentAudioUrl === audioUrl) {
+                        URL.revokeObjectURL(audioUrl);
+                        currentAudioUrl = null;
                     }
                 };
 
@@ -147,9 +164,15 @@ startButton.addEventListener("click", async () => {
 
                 return;
             }
-
             // Text message = transcript or AI response
             const message = JSON.parse(event.data);
+            
+            if (message.type === "speech_started") {
+                console.log("🎤 You started speaking");
+
+                stopCurrentAudio();
+                return;
+            }
 
             if (message.type === "transcript") {
                 console.log("👤 Transcript:", message.text);
@@ -159,7 +182,7 @@ startButton.addEventListener("click", async () => {
                 console.log("🤖 AI:", message.text);
             }
         };
-
+        
         websocket.onclose = () => {
             console.log(" WebSocket closed");
 

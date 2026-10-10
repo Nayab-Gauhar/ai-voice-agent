@@ -1,7 +1,7 @@
 from dotenv import load_dotenv
-from langchain_groq import ChatGroq
-from langchain_core.messages import HumanMessage, AIMessage
+# from langchain_groq import ChatGroq
 # import time
+from ai_voice_agent.config import MODEL
 from langchain_core.tools import tool
 from langchain.agents import create_agent
 from ai_voice_agent.integrations.gmail_tools import get_gmail_tools
@@ -13,7 +13,7 @@ gmail_tools = get_gmail_tools()
 load_dotenv()
 
 # llm = ChatGroq(model="openai/gpt-oss-20b")
-llm = ChatGoogleGenerativeAI(model="gemini-3.5-flash")
+llm = ChatGoogleGenerativeAI(model=MODEL)
 # print((llm.invoke("jldfjldf")).content)
 # start = time.time()
 agent = create_agent(

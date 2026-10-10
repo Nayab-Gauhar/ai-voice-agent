@@ -3,14 +3,15 @@ from langchain_google_community.gmail.utils import(
     build_gmail_service,
     get_gmail_credentials,
 )
+from ai_voice_agent.config import settings
 
 SCOPES = [
     "https://www.googleapis.com/auth/gmail.readonly"
 ]
 def get_gmail_tools():  
     credentials = get_gmail_credentials(
-        token_file="token.json",
-        client_sercret_file="credentials.json",
+        token_file=str(settings.TOKEN_PATH),
+        client_sercret_file=str(settings.CREDENTIALS_PATH),
         scopes=SCOPES,
     )
 

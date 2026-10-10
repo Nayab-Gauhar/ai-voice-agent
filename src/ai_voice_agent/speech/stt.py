@@ -1,11 +1,9 @@
 import asyncio
 import json
-import os
-from dotenv import load_dotenv
 import websockets
-load_dotenv()
+from ai_voice_agent.config import settings
 
-DEEPGRAM_API_KEY = os.environ["DEEPGRAM_API_KEY"]
+DEEPGRAM_API_KEY = settings.DEEPGRAM_API_KEY
 
 
 async def connect_to_deepgram():

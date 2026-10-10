@@ -4,13 +4,9 @@ from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from ai_voice_agent.agent import get_ai_message
-import os
 import json
 from ai_voice_agent.speech.tts import text_to_speech
-#loading the env
 import asyncio
-from dotenv import load_dotenv
-load_dotenv()
 # BASE_URL = os.getenv("NGROK_URL")
 # WSS_URL = BASE_URL.replace("https://","wss://")
 BASE_DIR = Path(__file__).resolve().parent
@@ -38,12 +34,12 @@ async def health():
         "status":"healthy"
     }
 
-@app.post('/test')
-async def test(data:UserMessage):
-    return{
-        "message" : data.message,
-        "status" : "success"
-    }
+# @app.post('/test')
+# async def test(data:UserMessage):
+#     return{
+#         "message" : data.message,
+#         "status" : "success"
+#     }
 
 @app.websocket("/ws")
 async def websocket_endpoint(websocket: WebSocket):

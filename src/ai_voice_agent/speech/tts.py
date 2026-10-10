@@ -1,12 +1,9 @@
-import os
-
-from dotenv import load_dotenv
+from ai_voice_agent.config import settings
 from sarvamai import SarvamAI
 
-load_dotenv()
 
 client = SarvamAI(
-    api_subscription_key=os.environ["SARVAM_API_KEY"]
+    api_subscription_key=settings.SARVAM_API_KEY
 )
 
 
