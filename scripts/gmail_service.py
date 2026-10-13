@@ -10,10 +10,10 @@ SCOPES = [
     "https://www.googleapis.com/auth/gmail.readonly"
 ]
 
-BASE_DIR = Path(__file__).resolve().parents[2]
+BASE_DIR = Path(__file__).resolve().parents[1]
 
-CREDENTIALS_FILE = BASE_DIR / "credentials.json"
-TOKEN_FILE = BASE_DIR / "token.json"
+CREDENTIALS_FILE = BASE_DIR / "secrets" / "credentials.json"
+TOKEN_FILE = BASE_DIR / "secrets" / "token.json"
 
 
 def get_gmail_service():
@@ -26,16 +26,19 @@ def get_gmail_service():
         )
 
     if not credentials or not credentials.valid:
-
+        refreshed = False
         if credentials and credentials.expired and credentials.refresh_token:
-            credentials.refresh(Request())
+            try:
+                credentials.refresh(Request())
+                refreshed = True
+            except Exception as e:
+                print(f"Token refresh failed ({e}). Re-authenticating via browser...")
 
-        else:
+        if not refreshed:
             flow = InstalledAppFlow.from_client_secrets_file(
                 CREDENTIALS_FILE,
                 SCOPES,
             )
-
             credentials = flow.run_local_server(port=0)
 
         TOKEN_FILE.write_text(credentials.to_json())

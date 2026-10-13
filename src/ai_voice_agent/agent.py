@@ -6,14 +6,15 @@ from langchain_core.tools import tool
 from langchain.agents import create_agent
 from ai_voice_agent.integrations.gmail_tools import get_gmail_tools
 from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_openrouter import ChatOpenRouter
+load_dotenv()
 
 #defining the tools
 gmail_tools = get_gmail_tools()
 
-load_dotenv()
 
 # llm = ChatGroq(model="openai/gpt-oss-20b")
-llm = ChatGoogleGenerativeAI(model=MODEL)
+llm = ChatOpenRouter(model=MODEL)
 # print((llm.invoke("jldfjldf")).content)
 # start = time.time()
 agent = create_agent(

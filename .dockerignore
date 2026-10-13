@@ -1,0 +1,25 @@
+# Python environments and cache
+.venv/
+**/.venv/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+
+# Real secrets
+.env
+.env.*
+!.env.example
+secrets/
+**/credentials.json
+**/token.json
+*.key
+
+# Git and editor files
+.git/
+.gitignore
+.vscode/
+
+# Development-only files
+tests/
+scripts/
+*.wav

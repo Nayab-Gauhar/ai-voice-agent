@@ -31,8 +31,18 @@ startButton.addEventListener("click", async () => {
         // 1. Get microphone permission
         // --------------------------------
         microphoneStream = await navigator.mediaDevices.getUserMedia({
-            audio: true
+            audio: {
+                    sampleRate: 16000,
+                    channelCount: 1,
+                    echoCancellation: true,
+                    // noiseSuppression: false,
+                    autoGainControl: true,
+            }
         });
+        console.log(
+    "Microphone settings:",
+    microphoneStream.getAudioTracks()[0].getSettings()
+);
 
         console.log("🎙️ Microphone access granted");
 
