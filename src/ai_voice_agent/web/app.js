@@ -177,12 +177,12 @@ startButton.addEventListener("click", async () => {
             // Text message = transcript or AI response
             const message = JSON.parse(event.data);
             
-            if (message.type === "speech_started") {
-                console.log("🎤 You started speaking");
+            // if (message.type === "speech_started") {
+            //     console.log("🎤 You started speaking");
 
-                stopCurrentAudio();
-                return;
-            }
+            //     stopCurrentAudio();
+            //     return;
+            // }
 
             if (message.type === "transcript") {
                 console.log("👤 Transcript:", message.text);

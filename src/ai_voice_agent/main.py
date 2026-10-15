@@ -1,4 +1,5 @@
 from pathlib import Path
+import uuid
 from ai_voice_agent.speech.stt import connect_to_deepgram
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse
@@ -45,6 +46,7 @@ async def health():
 async def websocket_endpoint(websocket: WebSocket):
 
     await websocket.accept()
+    conversation_id = str(uuid.uuid4())
     print("Browser Connected")
 
     deepgram_ws = None
@@ -56,7 +58,7 @@ async def websocket_endpoint(websocket: WebSocket):
 
             browser_to_deepgram = asyncio.create_task(forward_audio(websocket,deepgram_ws))
 
-            deepgram_to_browser = asyncio.create_task(forward_transcript(websocket,deepgram_ws))
+            deepgram_to_browser = asyncio.create_task(forward_transcript(websocket,deepgram_ws,conversation_id))
 
             await asyncio.gather(browser_to_deepgram,deepgram_to_browser)
 
@@ -79,7 +81,7 @@ async def forward_audio(browser_ws,deepgram_ws):
         await deepgram_ws.send(audio_data)
 
     
-async def forward_transcript(browser_ws, deepgram_ws):
+async def forward_transcript(browser_ws, deepgram_ws,conversation_id):
     utterance_buffer = []
 
     async for message in deepgram_ws:
@@ -91,9 +93,9 @@ async def forward_transcript(browser_ws, deepgram_ws):
         if data.get("type") == "SpeechStarted":
             print("User started speaking!")
 
-            await browser_ws.send_text(json.dumps({
-                "type": "speech_started"
-            }))
+            # await browser_ws.send_text(json.dumps({
+            #     "type": "speech_started"
+            # }))
 
             continue
 
@@ -149,7 +151,7 @@ async def forward_transcript(browser_ws, deepgram_ws):
                 })
             )
             #gemini ko bhej rahe hain
-            ai_response = await asyncio.to_thread(get_ai_message,complete_utterance)
+            ai_response = await asyncio.to_thread(get_ai_message,complete_utterance,conversation_id)
 
             print("Ai Rponse :",ai_response)
 

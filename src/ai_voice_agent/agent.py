@@ -1,6 +1,7 @@
 from dotenv import load_dotenv
 # from langchain_groq import ChatGroq
 # import time
+from langgraph.checkpoint.memory import InMemorySaver
 from ai_voice_agent.config import MODEL
 from langchain_core.tools import tool
 from langchain.agents import create_agent
@@ -9,6 +10,7 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_openrouter import ChatOpenRouter
 load_dotenv()
 
+checkpoint = InMemorySaver()
 #defining the tools
 gmail_tools = get_gmail_tools()
 
@@ -19,6 +21,7 @@ llm = ChatOpenRouter(model=MODEL)
 # start = time.time()
 agent = create_agent(
     model=llm,
+    checkpointer=checkpoint,
     tools=gmail_tools,
     system_prompt="""
 You are a helpful AI voice assistant.
@@ -54,7 +57,7 @@ def extract_text(content) -> str:
 
     return str(content)
 
-def get_ai_message(user_message : str) -> str:
+def get_ai_message(user_message : str,conversation_id : str) -> str:
     result = agent.invoke({
         "messages":[
             {
@@ -62,7 +65,13 @@ def get_ai_message(user_message : str) -> str:
                 "content":user_message,
             }
         ]
-    })
+    },
+        config={
+            "configurable": {
+                "thread_id": conversation_id
+            }
+        },
+    )
     final_result = result["messages"][-1]
     return extract_text(final_result.content)
 
